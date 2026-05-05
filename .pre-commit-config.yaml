@@ -1,0 +1,40 @@
+repos:
+  - repo: local
+    hooks:
+      - id: layer-dependency-check
+        name: 레이어 의존성 검사
+        entry: python -c "from harness.structural_tests.layer_checker import run_check; import sys; r=run_check(); sys.exit(0 if r.passed else 1)"
+        language: system
+        types: [python]
+        pass_filenames: false
+
+      - id: ruff-check
+        name: Ruff 린터
+        entry: python -m ruff check src/ harness/ --fix
+        language: system
+        types: [python]
+        pass_filenames: false
+
+      - id: mypy-check
+        name: MyPy 타입 체크
+        entry: python -m mypy src/ harness/ --ignore-missing-imports
+        language: system
+        types: [python]
+        pass_filenames: false
+
+      - id: custom-linter
+        name: 커스텀 린터 규칙
+        entry: python -c "from harness.linter.runner import run_custom_rules; from pathlib import Path; import sys; ok, v = run_custom_rules(Path('.')); [print(x) for x in v]; sys.exit(0 if ok else 1)"
+        language: system
+        types: [python]
+        pass_filenames: false
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.5.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: debug-statements
+      - id: check-merge-conflict
